@@ -1,0 +1,88 @@
+﻿<Window x:Class="BookmanagementWPF.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Book Store" Height="600" Width="1000"
+        WindowStartupLocation="CenterScreen"
+        Background="#ecf0f1"
+        x:Name="mainWindow">
+    <DockPanel>
+        <!-- Sidebar -->
+        <StackPanel DockPanel.Dock="Left" Width="180" Background="#34495E">
+            <Button Content="📚 Manage Books" Click="ManageBooks_Click" Style="{StaticResource NavButton}" />
+            <Button Content="👤 Manage Users" Click="ManageUsers_Click" Style="{StaticResource NavButton}" />
+            <Button Content="🛒 Orders" Click="ManageOrders_Click" Style="{StaticResource NavButton}" />
+            <Button Content="❤️ Favorites" Click="Favorites_Click" Style="{StaticResource NavButton}" />
+            <Button Content="🚪 Logout" Click="Logout_Click" Style="{StaticResource NavButton}" />
+        </StackPanel>
+
+        <!-- Main content -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="20">
+                <TextBlock Text="📚 Welcome to BookStore" FontSize="28" FontWeight="Bold"
+                           Foreground="#2c3e50" Margin="0,0,0,10" HorizontalAlignment="Center"/>
+
+                <!-- Search and Filter -->
+                <DockPanel Margin="0,0,0,20">
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Top">
+                        <TextBox x:Name="txtSearch" Width="250" Height="30" Margin="0,0,10,0" VerticalAlignment="Center">
+                            <TextBox.ToolTip>Search by title...</TextBox.ToolTip>
+                        </TextBox>
+                        <ComboBox x:Name="cbCategoryFilter" Width="200" Height="30" DisplayMemberPath="CategoryName" SelectedValuePath="CategoryId"
+                                  VerticalAlignment="Center" SelectionChanged="cbCategoryFilter_SelectionChanged" Margin="0,0,10,0"/>
+                        <Button Content="Search" Click="Search_Click" Width="80" Height="30" />
+                    </StackPanel>
+                </DockPanel>
+
+                <ItemsControl x:Name="bookItems">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal" ItemWidth="200" ItemHeight="300" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="White" CornerRadius="10" Padding="10" Margin="10"
+                                    BorderBrush="#bdc3c7" BorderThickness="1">
+                                <StackPanel>
+                                    <Image Source="{Binding Image}" Height="120" Stretch="UniformToFill" Margin="0,0,0,10"/>
+                                    <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="14" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding Price, StringFormat=Price: {0:C}}" Foreground="#27ae60"/>
+                                    <TextBlock Text="{Binding QuantitySold, StringFormat=Sold: {0}}" Foreground="#7f8c8d"/>
+
+                                    <!-- Quantity TextBox, only visible for CurrentUserRoleId == 2 -->
+                                    <TextBox x:Name="txtQuantity" Width="100" Height="30" Margin="0,10,0,0"  ToolTip="Enter quantity">
+                                        <TextBox.Style>
+                                            <Style TargetType="TextBox">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding DataContext.CurrentUserRoleId, RelativeSource={RelativeSource AncestorType=Window}}" Value="2">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBox.Style>
+                                    </TextBox>
+
+                                    <!-- Order Button, only visible for CurrentUserRoleId == 2 -->
+                                    <Button Content="Order" Margin="0,10,0,0" Click="OrderButton_Click">
+                                        <Button.Style>
+                                            <Style TargetType="Button">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding DataContext.CurrentUserRoleId, RelativeSource={RelativeSource AncestorType=Window}}" Value="2">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>
